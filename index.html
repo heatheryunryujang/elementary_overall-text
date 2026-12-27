@@ -47,6 +47,10 @@ main{padding-block:22px 120px}
 #paper{white-space:pre-wrap;font-size:19px;line-height:2.1;max-width:44em}
 #paper.make{cursor:text}
 .w{border-radius:4px;cursor:pointer}.w:hover{box-shadow:0 2px 0 var(--ink)}
+.f.sent{display:grid;background:none;border:0;line-height:2;margin:0}.f.sent>*{padding:0;line-height:2;line-break:anywhere}
+.sent .g{color:var(--soft);opacity:1;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px;text-decoration-color:var(--ink)}
+.f.sent textarea{outline:0;overflow:hidden}.sent:focus-within{background:var(--field)}.sent:focus-within .g{text-decoration-color:var(--focus);text-decoration-thickness:2.5px}
+.f.sent+.f.sent{margin-left:0}.gap{height:22px}.done1{line-height:2}.yes{color:var(--green)}.done1 s{color:var(--red);text-decoration-thickness:2px}.done1 b{background:var(--mark);border-radius:4px;padding:2px 4px}
 .b+.b,.f+.f{margin-left:3px}.scroll{overflow-x:auto;white-space:normal;margin-block:8px}#paper table,#pv table{border-collapse:collapse;font-size:17px;line-height:1.9}
 #paper td,#pv td{border:1.5px solid var(--ink);padding:6px 10px;min-width:4.5em;vertical-align:middle;white-space:pre-wrap}.br{font-size:0}.hd{scroll-margin-top:12px}
 .j{border-radius:4px;cursor:pointer}.j:hover{box-shadow:0 2px 0 var(--ink)}.b+.j{border-bottom:2px dotted var(--focus)}.b .j{border-bottom:2px dotted var(--ink)}
@@ -75,9 +79,12 @@ main{padding-block:22px 120px}
 #back{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);font-weight:600}
 #home ol{list-style:none;margin:0;padding:0}#home a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;padding:18px 4px;border-bottom:1.5px solid var(--line);color:var(--ink);text-decoration:none}
 #home a:hover{background:var(--field)}#home strong{font-size:20px;line-height:1.35}#home b{grid-area:1/2/3/3;font-size:30px;font-variant-numeric:tabular-nums;background:linear-gradient(transparent 62%,var(--mark) 62%)}#home span{font-size:15px;color:var(--soft)}
+#home h2{font-size:24px;line-height:1.3;margin:34px 0 6px;padding:8px 12px;background:var(--mark);border-radius:8px}#home li:first-child h2{margin-top:4px}#home h3{font-size:18px;margin:22px 4px 0;color:var(--soft)}
+#toc ol{list-style:none;margin:0;padding:0}#toc a{display:block;padding:14px 4px;border-bottom:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:19px;font-weight:600}#toc a:hover{background:var(--field)}#toc .in2 a{padding-left:28px;font-size:17px;font-weight:400}#toc .all a{background:var(--mark);border:0;border-radius:8px;padding:12px;margin-bottom:8px}
 #jump{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding:3px}#jump button{flex:none;font-size:14px;border-color:var(--line)}
 </style>
 <main class="in" id="home" hidden><ol></ol></main>
+<main class="in" id="toc" hidden><ol></ol></main>
 <main class="in" id="work">
 <p id="help" class="small"></p>
 <nav id="jump" aria-label="소제목으로 이동" hidden></nav>
@@ -248,8 +255,9 @@ function cells(t,lines){
 const soft=h=>h.replace(/⏎/g,'<i class="br">⏎</i><br>');
 /* 글 전체를 그림. marks는 빈칸 [{s,e,html}], plain은 나머지 글자를 그리는 함수 */
 let heads=[];
+const headsOf=d=>{if(!MANY)return[];const h=SH.decks.find(x=>x.id===d.id)?.heads;return h?h.map(([index,t])=>({index,0:t})):[...d.text.matchAll(/^\d\. .+$/gm)]};
 function layout(t,marks,plain){
-  const inl=(a,b)=>{let h='',k=a;for(const m of marks)if(m.s>=k&&m.s<b){h+=plain(k,m.s)+m.html;k=m.e}return h+(k<b?plain(k,b):'')};
+  const inl=(a,b)=>{let h='',k=a;for(const m of marks)if(m.s>=k&&m.s<b){h+=plain(k,m.s)+(heads.includes(m.s)?`<i class="hd" data-h="${m.s}"></i>`:'')+m.html;k=m.e}return h+(k<b?plain(k,b):'')};
   const raw=plain;if(heads.length)plain=(a,b)=>{let h='',k=a;for(const q of heads)if(q>=a&&q<b){h+=raw(k,q)+`<i class="hd" data-h="${q}"></i>`;k=q}return h+raw(k,b)};
   return regions(t).map(R=>R.rows?`<div class="scroll"><table>${R.rows.map(w=>`<tr>${w.map(c=>`<td data-o="${c.s}"${c.cs>1?` colspan="${c.cs}"`:''}${c.rs>1?` rowspan="${c.rs}"`:''}>${inl(c.s,c.e)}</td>`).join('')}</tr>`).join('')}</table></div>`:`<span data-o="${R.s}">${inl(R.s,R.e)}</span>`).join('');
 }
@@ -260,10 +268,16 @@ const norm=s=>{let t=s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase()
 const first=a=>{const c=[...a][0];if([...a].length>1)return c;const n=c.charCodeAt(0)-0xAC00;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[n/588|0]:''};
 const right=(q,m)=>{const v=q.v.trim();return!!v&&(norm(v)===norm(q.a)||m==='hint'&&norm([...q.a][0]+v)===norm(q.a))};
 
+/* 줄과 표의 칸을 문장으로 나눔. "가. ", "2026. 1. 21." 같은 곳에서는 끊지 않음 */
+function sentences(t){
+  const out=[],put=(a,b)=>{const x=t.slice(a,b);let k=0;const add=(i,j)=>{const y=x.slice(i,j),l=y.length-y.trimStart().length,z=y.trim();if(/[\p{L}\p{N}]/u.test(z))out.push([a+i+l,a+i+l+z.length])};
+    for(const m of x.matchAll(/(?<=[가-힣]{2}[.?!][”’"')\]」]*) +|[\n⏎]/g)){add(k,m.index);k=m.index+m[0].length}add(k,x.length)};
+  for(const R of regions(t))if(R.rows)for(const c of R.rows.flat())put(c.s,c.e);else put(R.s,R.e);return out;
+}
 function start(only){
-  const d=deck();let r=d.blanks;
-  if(mode==='copy'&&(whole||!r.length)){const C=tableCells(d.text),R=regions(d.text).filter(x=>x.rows);r=[...d.text.matchAll(/[^\s⏎]+/g)].map(m=>[m.index,m.index+m[0].length]).filter(([a])=>!R.some(x=>a>=x.s&&a<x.e)||C.some(c=>a>=c.s&&a<c.e))}
-  S={mode,part:!!only,graded:false,items:(only||r).map(([s,e])=>({s,e,a:d.text.slice(s,e),v:''}))};
+  const d=deck(),sent=mode==='copy'&&(only?!!S?.sent:whole||!d.blanks.length);let r=d.blanks;
+  if(sent&&!only)r=sentences(d.text);
+  S={mode,sent,part:!!only,graded:false,items:(only||r).map(([s,e])=>({s,e,a:d.text.slice(s,e),v:''}))};
 }
 function grade(){
   const fresh=!S.graded;if(fresh)S.end=Date.now();
@@ -297,7 +311,7 @@ const pct=()=>{const n=S.items.filter(q=>q.ok).length,t=S.items.length;return n=
 function list(){$('pick').innerHTML=live().map(d=>`<option value="${esc(d.id)}">${esc(d.title)}</option>`).join('');$('pick').value=deck().id;$('edit').disabled=$('share').disabled=!!deck().sample}
 function draw(){
   const d=deck(),P=$('paper');cur=d.id;
-  const H=MANY?[...d.text.matchAll(/^\d\. .+$/gm)]:[];heads=H.map(m=>m.index);$('jump').hidden=H.length<2;$('jump').innerHTML=H.map(m=>`<button data-at="${m.index}">${esc(m[0])}</button>`).join('');$('pick').value=cur;$('edit').disabled=$('share').disabled=!!d.sample;
+  const H=headsOf(d);heads=H.map(m=>m.index);$('jump').hidden=H.length<2;$('jump').innerHTML=H.map(m=>`<button data-at="${m.index}">${esc(m[0])}</button>`).join('');$('pick').value=cur;$('edit').disabled=$('share').disabled=!!d.sample;
   document.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.m===mode));
   $('result').hidden=$('review').hidden=true;P.className=mode;$('foot').hidden=false;
   if(mode==='make'){
@@ -309,22 +323,39 @@ function draw(){
     P.innerHTML=layout(d.text,d.blanks.map(([s,e],i)=>{const t=T.find(t=>t.e===e&&t.j>s&&t.j<e);return{s,e,html:`<span class="b" data-b="${i}">${t?esc(d.text.slice(s,t.j))+span('j',t.j,e):esc(d.text.slice(s,e))}</span>`}}),words);bar();return;
   }
   if(!S||S.mode!==mode){start();hold()}
-  const all=mode==='copy'&&(whole||!d.blanks.length);
-  $('help').textContent=HELP[mode]+(all?' 스페이스나 Enter로 다음 단어로 갑니다.':mode==='test'?'':' Enter를 누르면 다음 칸으로 갑니다.');
+  const all=!!S.sent;
+  $('help').textContent=HELP[mode]+(all?' 문장 끝에서 스페이스나 Enter를 누르면 다음 문장으로 갑니다.':mode==='test'?'':' Enter를 누르면 다음 칸으로 갑니다.');
   $('tools').innerHTML=(mode==='copy'?`<button id="range" ${d.blanks.length?'':'disabled'}>${all?'빈칸만 따라치기':'글 전체 따라치기'}</button>`:'')+`<label class="row" style="min-height:44px"><input type="checkbox" id="loose" ${loose?'checked':''} style="width:20px;height:20px;accent-color:var(--ink)">띄어쓰기와 문장부호는 채점하지 않기</label>`;
   if(!S.items.length){$('tools').innerHTML='';$('help').textContent='';P.innerHTML='<p>아직 빈칸이 없습니다. 빈칸을 만들면 여기서 바로 연습할 수 있습니다.</p><button id="go" class="main">빈칸 만들기</button>';$('foot').hidden=true;return}
   const lim=Math.max(8,Math.min(24,P.clientWidth/19-3)),len=a=>[...a].reduce((n,c)=>n+(c.charCodeAt(0)>0x2e80?1:.6),0);
   const tabs=regions(d.text).filter(x=>x.rows);
   const marks=S.items.map((q,i)=>{let h='';
+    if(all){if(S.graded)h=`<div class="done1">${q.ok?`<span class="yes">${esc(q.a)}</span>`:wordDiff(q.v,q.a)}</div>`;
+      else h=`<div class="f sent"><span class="z" aria-hidden="true">${esc(q.a)}</span><span class="g" aria-hidden="true"></span><textarea rows="1" id="q${i}" data-i="${i}" aria-label="${i+1}번 문장: ${esc(q.a)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"></textarea></div>`;
+      return{s:q.s,e:q.e,html:h}}
     if(S.graded)h+=q.ok?`<span class="ok">${esc(q.a)}</span>`:`<span class="no"><s>${esc(q.v.trim()||'미입력')}</s><b>${esc(q.a)}</b></span>`;
     else{const L=len(q.a)>(tabs.some(x=>q.s>=x.s&&q.s<x.e)?Math.min(lim,10):lim),at=`id="q${i}" data-i="${i}" aria-label="${i+1}번 빈칸" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next"`;
       h+=`<span class="f${L?' long':''}"><span class="z" aria-hidden="true">${esc(q.a)}</span><span class="g" aria-hidden="true"></span>${L?`<textarea rows="1" ${at}></textarea>`:`<input size="1" ${at}>`}</span>`}return{s:q.s,e:q.e,html:h}});
-  P.innerHTML=layout(d.text,marks,(a,b)=>soft(esc(d.text.slice(a,b))));
+  P.innerHTML=layout(d.text,marks,(a,b)=>{const x=d.text.slice(a,b);return all&&!x.replace(/[\s⏎]/g,'')?x.split('\n').length>2?'<div class="gap"></div>':'':soft(esc(x))});
   if(S.graded)result();else S.items.forEach((q,i)=>{$('q'+i).value=q.v;ghost(i)});
   bar();
 }
+/* 틀린 문장에서 어느 낱말이 다른지 표시 */
+function wordDiff(v,a){
+  v=v.trim();if(!v)return`<s>미입력</s> ${esc(a)}`;
+  const A=v.split(/\s+/),B=a.split(/\s+/),n=A.length,m=B.length,T=Array.from({length:n+1},()=>new Uint16Array(m+1)),same=(x,y)=>norm(x)===norm(y);
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)T[i][j]=same(A[i],B[j])?T[i+1][j+1]+1:Math.max(T[i+1][j],T[i][j+1]);
+  const o=[];let i=0,j=0;while(i<n||j<m){if(i<n&&j<m&&same(A[i],B[j])){o.push(`<span class="yes">${esc(B[j])}</span>`);i++;j++}else if(i<n&&(j>=m||T[i+1][j]>=T[i][j+1]))o.push(`<s>${esc(A[i++])}</s>`);else o.push(`<b>${esc(B[j++])}</b>`)}
+  return o.join(' ');
+}
 function ghost(i){
   const q=S.items[i],el=$('q'+i),g=el.previousElementSibling,n=q.v.length;
+  if(S.sent){
+    /* 낱말끼리 견주어, 한 글자를 빠뜨려도 뒤 낱말은 제대로 판정 */
+    const tw=q.v.split(' '),aw=q.a.split(' '),on=document.activeElement===el,L=tw.length-1;let h='';
+    tw.forEach((w,k)=>{const x=aw[k]??'';h+=(k?' ':'')+[...w].map((c,j)=>{const y=c===[...x][j],hold=!y&&on&&k===L&&j===[...w].length-1;return`<i class="${y?'y':hold?'':'n'}">${esc(c)}</i>`}).join('')+(k<L&&w.length<x.length?'<i class="n"></i>':'')});
+    const rest=[(aw[L]??'').slice(tw[L].length),...aw.slice(L+1)].join(' ');g.innerHTML=h+esc(rest);el.parentNode.firstChild.textContent=(q.v+rest)||' ';return;
+  }
   if(S.mode==='copy'){
     /* 글자마다 정오 색. 조합 중인 마지막 글자는 틀려 보여도 아직 판정하지 않음 */
     const on=document.activeElement===el;let bad=n>q.a.length;
@@ -334,17 +365,17 @@ function ghost(i){
   else if(S.mode==='hint')g.textContent=q.v?'':first(q.a);
 }
 function result(){
-  const t=S.items.length,n=S.items.filter(q=>q.ok).length,bad=S.items.map((q,i)=>[q,i]).filter(([q])=>!q.ok);
+  const t=S.items.length,n=S.items.filter(q=>q.ok).length,u=S.sent?'문장':'개',bad=S.items.map((q,i)=>[q,i]).filter(([q])=>!q.ok),show=S.sent?bad.filter(([q])=>q.v.trim()):bad;
   $('result').hidden=false;
-  $('result').innerHTML=`<div class="row" style="gap:28px"><p id="score">${pct()}%</p><div style="flex:1 1 240px"><p id="sum">${S.part?'다시 푼 ':''}${t}개 중 ${n}개 정답, ${t-n}개 오답</p><div class="row">${bad.length?'<button id="retry" class="main">틀린 것만 다시</button>':''}<button id="again">처음부터 다시</button></div></div></div>`;
-  $('review').hidden=!bad.length;$('review').innerHTML=bad.length?`<h2>틀린 답 ${bad.length}개</h2><ul id="wrong">${bad.map(([q,i])=>`<li><div><span class="small">내 답</span><span class="bad">${esc(q.v.trim()||'미입력')}</span></div><div><span class="small">정답</span><strong>${esc(q.a)}</strong></div>${q.v.trim()?`<button data-pass="${i}">정답으로 인정</button>`:'<span></span>'}</li>`).join('')}</ul>`:'';
+  $('result').innerHTML=`<div class="row" style="gap:28px"><p id="score">${pct()}%</p><div style="flex:1 1 240px"><p id="sum">${S.part?'다시 푼 ':''}${t}${u} 중 ${n}${u} 정답, ${t-n}${u} 오답</p><div class="row">${bad.length?'<button id="retry" class="main">틀린 것만 다시</button>':''}<button id="again">처음부터 다시</button></div></div></div>`;
+  $('review').hidden=!show.length;$('review').innerHTML=show.length?`<h2>틀린 ${S.sent?'문장':'답'} ${show.length}개</h2><ul id="wrong">${show.map(([q,i])=>`<li><div><span class="small">내 답</span><span class="bad">${esc(q.v.trim()||'미입력')}</span></div><div><span class="small">정답</span><strong>${esc(q.a)}</strong></div>${q.v.trim()?`<button data-pass="${i}">정답으로 인정</button>`:'<span></span>'}</li>`).join('')}</ul>`:'';
 }
 function bar(){
   const d=deck();
   if(mode==='make'){$('left').textContent=`빈칸 ${d.blanks.length}개`+(d.last?`, 최근 정답률 ${d.last.pct}%`:'');$('act').textContent='시험 보기';$('act').disabled=!d.blanks.length;return}
   $('act').disabled=false;
   if(S.graded){$('foot').hidden=true;return}
-  $('left').textContent=`${S.items.length}칸 중 ${S.items.filter(q=>q.v.trim()).length}칸 입력`;$('act').textContent='채점하기';
+  $('left').textContent=`${S.items.length}${S.sent?'문장':'칸'} 중 ${S.items.filter(q=>q.v.trim()).length}${S.sent?'문장':'칸'} 입력`;$('act').textContent='채점하기';
 }
 const focus1=()=>{if(matchMedia('(hover:hover)').matches&&S&&!S.graded)$('q0')?.focus({preventScroll:true})};
 function go(m){mode=m;S=null;cache();getSelection().removeAllRanges();draw();scrollTo({top:0});focus1()}
@@ -454,17 +485,17 @@ document.addEventListener('keydown',e=>{if(mode==='make'&&!document.querySelecto
 
 /* ---------- 입력: 한글 조합 중 Enter도 한 번만 넘어가게 처리 ---------- */
 let moved=0,wait=null;
-function next(el){
-  if(Date.now()-moved<90)return;moved=Date.now();
+function next(el,quick){
+  if(!quick&&Date.now()-moved<90)return;moved=Date.now();
   const i=+el.dataset.i,n=S.items.length;
   if(i+1<n)return $('q'+(i+1)).focus();
   const k=S.items.findIndex(q=>!q.v.trim());if(k<0)grade();else $('q'+k).focus();
 }
 $('paper').addEventListener('input',e=>{
-  const el=e.target;if(el.dataset.i===undefined||!S)return;const q=S.items[el.dataset.i];let v=el.value,jump=false;
+  const el=e.target;if(el.dataset.i===undefined||!S)return;const q=S.items[el.dataset.i];let v=el.value,jump=false,space=false;
   if(v.includes('\n')){v=v.replace(/\n/g,'');jump=true}
-  if(S.mode==='copy'&&!/\s/.test(q.a)&&/\s$/.test(v)){v=v.trimEnd();jump=!!v}
-  if(v!==el.value)el.value=v;q.v=v;S.begin??=Date.now();ghost(+el.dataset.i);bar();hold();if(jump)next(el);
+  if(S.mode==='copy'&&/\s$/.test(v)&&(!/\s/.test(q.a)||S.sent&&v.trimEnd().length>=q.a.length)){v=v.trimEnd();jump=space=!!v}
+  if(v!==el.value)el.value=v;q.v=v;S.begin??=Date.now();ghost(+el.dataset.i);bar();hold();if(jump)next(el,space);
 });
 $('paper').addEventListener('keydown',e=>{
   const el=e.target;if(el.dataset.i===undefined)return;
@@ -654,24 +685,33 @@ const took=n=>{const h=n/3600|0;return(h?h+'시간 ':'')+`${(n/60|0)%60}분 ${n%
 /* 풀던 답과 지금까지 걸린 시간을 이 기기에 남김 */
 function hold(){if(!SH)return;const on=S&&!S.graded&&S.items.some(q=>q.v);if(on)S.spent=S.begin?Date.now()-S.begin:0;store(KEY+':s:'+cur,on?JSON.stringify(S):null)}
 function draft(){try{const q=JSON.parse(localStorage.getItem(KEY+':s:'+cur)),t=deck().text;if(q&&q.items.every(i=>t.slice(i.s,i.e)===i.a))return q}catch{}return null}
-function resume(){if(S?.begin)S.begin=Date.now()-(S.spent||0)}
+function resume(){whole=!!S?.sent;if(S?.begin)S.begin=Date.now()-(S.spent||0)}
 /* 지금 단원은 at에 둠(0은 목록). 주소창을 바꿀 수 없는 미리보기에서도 이동되게 함 */
-let at=-1;const fromUrl=()=>{const n=Number(location.hash.match(/^#u(\d+)$/)?.[1]);return decks[n-1]?n:0};
-function move(n){if(n===at)return;try{history.pushState(null,'',n?'#u'+n:location.pathname+location.search)}catch{}at=n;route()}
-const urlMoved=()=>{const n=fromUrl();if(n!==at){at=n;route()}};
+let at=null;
+/* 자리: ''는 목록, '3'은 셋째 글의 소제목 목차, '3-0'은 글 처음, '3-2'는 둘째 소제목 */
+const fit=v=>{const[n,k]=String(v).split('-').map(Number),d=decks[n-1];if(!d)return'';const h=headsOf(d).length;return h<2?n+'-0':k>=0&&k<=h?n+'-'+k:String(n)};
+const fromUrl=()=>fit(location.hash.match(/^#u(\d+(?:-\d+)?)$/)?.[1]||'');
+function move(v){v=fit(v);if(v===at)return;try{history.pushState(null,'',v?'#u'+v:location.pathname+location.search)}catch{}at=v;route()}
+const urlMoved=()=>{const v=fromUrl();if(v!==at){at=v;route()}};
+/* 묶음 제목: 앞 글과 대단원이나 소단원이 달라질 때만 보임 */
+const info=i=>SH.decks.find(x=>x.id===decks[i]?.id)||{};
+const top=i=>{const a=info(i),b=i?info(i-1):{};return(a.g&&a.g!==b.g?`<li class="grp"><h2>${esc(a.g)}</h2></li>`:'')+(a.s&&(a.s!==b.s||a.g!==b.g)?`<li class="grp"><h3>${esc(a.s)}</h3></li>`:'')};
 function route(){
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-  const d=decks[at-1];
+  const[n,sub]=at.split('-').map(Number),d=decks[n-1];
   if(S&&!$('work').hidden)hold();S=null;
-  const home=!d;$('home').hidden=!home;$('work').hidden=$('back').hidden=home;document.querySelector('[role=tablist]').hidden=home;
+  const home=!d,toc=d&&sub===undefined,H=d?headsOf(d):[];
+  $('home').hidden=!home;$('toc').hidden=!toc;$('back').hidden=home;$('work').hidden=document.querySelector('[role=tablist]').hidden=home||toc;
+  $('back').textContent=toc||H.length<2?'← 전체 목록':'← 목차';
   document.querySelector('h1').textContent=home?SH.title:d.title;
-  if(home){$('foot').hidden=true;$('home').querySelector('ol').innerHTML=decks.map((d,i)=>`<li><a href="#u${i+1}" data-u="${i+1}"><strong>${esc(d.title)}</strong>${d.test?`<b>${d.test.pct}%</b>`:''}<span>${d.test?`${d.test.of}개 중 ${d.test.n}개 정답, 걸린 시간 ${took(d.test.sec)}, ${new Date(d.test.at).getMonth()+1}월 ${new Date(d.test.at).getDate()}일`:`빈칸 ${d.blanks.length}개, 아직 시험을 보지 않았습니다`}</span></a></li>`).join('')}
+  if(home){$('foot').hidden=true;$('home').querySelector('ol').innerHTML=decks.map((d,i)=>top(i)+`<li><a href="#u${i+1}" data-u="${i+1}"><strong>${esc(d.title)}</strong>${d.test?`<b>${d.test.pct}%</b>`:''}<span>${d.test?`${d.test.of}개 중 ${d.test.n}개 정답, 걸린 시간 ${took(d.test.sec)}, ${new Date(d.test.at).getMonth()+1}월 ${new Date(d.test.at).getDate()}일`:`빈칸 ${d.blanks.length}개, 아직 시험을 보지 않았습니다`}</span></a></li>`).join('')}
+  else if(toc){cur=d.id;$('foot').hidden=true;$('toc').querySelector('ol').innerHTML=`<li class="all"><a href="#u${n}-0" data-u="${n}-0">처음부터 전체 보기</a></li>`+H.map((m,i)=>`<li${/^\d+\)/.test(m[0])&&H.some(x=>/^[가-힣]\./.test(x[0]))?' class="in2"':''}><a href="#u${n}-${i+1}" data-u="${n}-${i+1}">${esc(m[0])}</a></li>`).join('')}
   else{cur=d.id;undo=[];S=draft();if(S){mode=S.mode;resume()}cache();draw()}
-  scrollTo({top:0});
+  scrollTo({top:0});if(d&&sub>0)document.querySelector(`#paper [data-h="${H[sub-1].index}"]`)?.scrollIntoView({block:'start'});
 }
-$('done-home').onclick=()=>{$('done').close();move(0)};
-$('back').onclick=e=>{e.preventDefault();move(0)};
-$('home').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&!e.ctrlKey&&!e.metaKey){e.preventDefault();move(+a.dataset.u)}});
+$('done-home').onclick=()=>{$('done').close();move('')};
+$('back').onclick=e=>{e.preventDefault();const n=at.split('-')[0];move(at.includes('-')&&headsOf(decks[n-1]).length>1?n:'')};
+for(const k of['home','toc'])$(k).addEventListener('click',e=>{const a=e.target.closest('a');if(a&&!e.ctrlKey&&!e.metaKey){e.preventDefault();move(a.dataset.u)}});
 $('jump').addEventListener('click',e=>{const k=e.target.dataset.at;if(k===undefined)return;document.querySelector(`#paper [data-h="${k}"]`)?.scrollIntoView({block:'start'})});
 
 /* ---------- 공유용 파일 ---------- */
