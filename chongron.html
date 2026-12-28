@@ -265,7 +265,15 @@ function layout(t,marks,plain){
 const tableCells=t=>regions(t).flatMap(R=>R.rows?R.rows.flat():[]);
 
 /* ---------- 채점 ---------- */
-const norm=s=>{let t=s.normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();if(loose){const u=t.replace(/(\d)\.(?=\d)/g,'$1\uE000').replace(/^[-−](?=\d)/,'\uE001').replace(/[\s\p{P}\p{S}]/gu,'');if(u)t=u}return t};
+/* 가운뎃점은 자판에 없어서, 안 쳐도 되고 어떤 모양으로 쳐도 됨 */
+const DOT=/[·⋅‧・•ㆍᆞ∙]/,DOTS=/[·⋅‧・•ㆍᆞ∙]/g,bare=t=>t.replace(DOTS,'');
+/* 친 글자를 정답과 견줌: 글자마다 맞음 여부와, 정답에서 아직 남은 부분 */
+function align(typed,answer){
+  const x=[...answer],ok=[];let j=0;
+  for(const c of typed){const d=DOT.test(x[j]||'');if(d&&!/[·⋅‧・•ㆍᆞ∙.,/ ]/.test(c))j++;ok.push(c===x[j]||d&&DOT.test(x[j]||''));j++}
+  return{ok,rest:x.slice(j).join(''),over:j>x.length};
+}
+const norm=s=>{let t=bare(s.normalize('NFC')).trim().replace(/\s+/g,' ').toLowerCase();if(loose){const u=t.replace(/(\d)\.(?=\d)/g,'$1\uE000').replace(/^[-−](?=\d)/,'\uE001').replace(/[\s\p{P}\p{S}]/gu,'');if(u)t=u}return t};
 const first=a=>{const c=[...a][0];if([...a].length>1)return c;const n=c.charCodeAt(0)-0xAC00;return n>=0&&n<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[n/588|0]:''};
 const right=(q,m)=>{const v=q.v.trim();return!!v&&(norm(v)===norm(q.a)||m==='hint'&&norm([...q.a][0]+v)===norm(q.a))};
 
@@ -326,7 +334,7 @@ function draw(){
   if(!S||S.mode!==mode){start();hold()}
   const all=!!S.sent;
   $('help').textContent=HELP[mode]+(all?' 문장 끝에서 스페이스나 Enter를 누르면 다음 문장으로 갑니다.':mode==='test'?'':' Enter를 누르면 다음 칸으로 갑니다.');
-  $('tools').innerHTML=(mode==='copy'?`<button id="range" ${d.blanks.length?'':'disabled'}>${all?'빈칸만 따라치기':'글 전체 따라치기'}</button>`:'')+`<label class="row" style="min-height:44px"><input type="checkbox" id="loose" ${loose?'checked':''} style="width:20px;height:20px;accent-color:var(--ink)">띄어쓰기와 문장부호는 채점하지 않기</label>`;
+  $('tools').innerHTML=(mode==='copy'?`<button id="range" ${d.blanks.length?'':'disabled'}>${all?'빈칸만 따라치기':'글 전체 따라치기'}</button>`:'')+`<label class="row" style="min-height:44px"><input type="checkbox" id="loose" ${loose?'checked':''} style="width:20px;height:20px;accent-color:var(--ink)">띄어쓰기와 문장부호는 채점하지 않기</label><span class="small">가운뎃점(·)은 치지 않아도 정답입니다.</span>`;
   if(!S.items.length){$('tools').innerHTML='';$('help').textContent='';P.innerHTML='<p>아직 빈칸이 없습니다. 빈칸을 만들면 여기서 바로 연습할 수 있습니다.</p><button id="go" class="main">빈칸 만들기</button>';$('foot').hidden=true;return}
   const lim=Math.max(8,Math.min(24,P.clientWidth/19-3)),len=a=>[...a].reduce((n,c)=>n+(c.charCodeAt(0)>0x2e80?1:.6),0);
   const tabs=regions(d.text).filter(x=>x.rows);
@@ -350,17 +358,17 @@ function wordDiff(v,a){
   return o.join(' ');
 }
 function ghost(i){
-  const q=S.items[i],el=$('q'+i),g=el.previousElementSibling,n=q.v.length;
+  const q=S.items[i],el=$('q'+i),g=el.previousElementSibling;
   if(S.sent){
     /* 낱말끼리 견주어, 한 글자를 빠뜨려도 뒤 낱말은 제대로 판정 */
-    const tw=q.v.split(' '),aw=q.a.split(' '),on=document.activeElement===el,L=tw.length-1;let h='';
-    tw.forEach((w,k)=>{const x=aw[k]??'';h+=(k?' ':'')+[...w].map((c,j)=>{const y=c===[...x][j],hold=!y&&on&&k===L&&j===[...w].length-1;return`<i class="${y?'y':hold?'':'n'}">${esc(c)}</i>`}).join('')+(k<L&&w.length<x.length?'<i class="n"></i>':'')});
-    const rest=[(aw[L]??'').slice(tw[L].length),...aw.slice(L+1)].join(' ');g.innerHTML=h+esc(rest);el.parentNode.firstChild.textContent=(q.v+rest)||' ';return;
+    const tw=q.v.split(' '),aw=q.a.split(' '),on=document.activeElement===el,L=tw.length-1;let h='',left='';
+    tw.forEach((w,k)=>{if(w&&aw[k]&&!bare(aw[k])&&bare(w))aw.splice(k,1);const m=align(w,aw[k]??''),W=[...w];left=m.rest;h+=(k?' ':'')+W.map((c,j)=>{const y=m.ok[j],hold=!y&&on&&k===L&&j===W.length-1;return`<i class="${y?'y':hold?'':'n'}">${esc(c)}</i>`}).join('')});
+    const rest=[left,...aw.slice(L+1)].join(' ');g.innerHTML=h+esc(rest);el.parentNode.firstChild.textContent=(q.v+rest)||' ';return;
   }
   if(S.mode==='copy'){
     /* 글자마다 정오 색. 조합 중인 마지막 글자는 틀려 보여도 아직 판정하지 않음 */
-    const on=document.activeElement===el;let bad=n>q.a.length;
-    g.innerHTML=[...q.v].map((c,k)=>{const y=c===[...q.a][k],hold=!y&&on&&k===[...q.v].length-1;if(!y&&!hold)bad=true;return`<i class="${y?'y':hold?'':'n'}">${esc(c)}</i>`}).join('')+esc(q.a.slice(n));
+    const on=document.activeElement===el,m=align(q.v,q.a),W=[...q.v];let bad=m.over;
+    g.innerHTML=W.map((c,k)=>{const y=m.ok[k],hold=!y&&on&&k===W.length-1;if(!y&&!hold)bad=true;return`<i class="${y?'y':hold?'':'n'}">${esc(c)}</i>`}).join('')+esc(m.rest);
     el.parentNode.classList.toggle('off',bad);
   }
   else if(S.mode==='hint')g.textContent=q.v?'':first(q.a);
@@ -495,7 +503,7 @@ function next(el,quick){
 $('paper').addEventListener('input',e=>{
   const el=e.target;if(el.dataset.i===undefined||!S)return;const q=S.items[el.dataset.i];let v=el.value,jump=false,space=false;
   if(v.includes('\n')){v=v.replace(/\n/g,'');jump=true}
-  if(S.mode==='copy'&&/\s$/.test(v)&&(!/\s/.test(q.a)||S.sent&&v.trimEnd().length>=q.a.length)){v=v.trimEnd();jump=space=!!v}
+  if(S.mode==='copy'&&/\s$/.test(v)&&(!/\s/.test(q.a)||S.sent&&bare(v.trimEnd()).length>=bare(q.a).length)){v=v.trimEnd();jump=space=!!v}
   if(v!==el.value)el.value=v;q.v=v;S.begin??=Date.now();ghost(+el.dataset.i);bar();hold();if(jump)next(el,space);
 });
 $('paper').addEventListener('keydown',e=>{
