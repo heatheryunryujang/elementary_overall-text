@@ -501,7 +501,6 @@ $('paper').addEventListener('input',e=>{
 $('paper').addEventListener('keydown',e=>{
   const el=e.target;if(el.dataset.i===undefined)return;
   if(e.key==='Enter'||e.code==='Enter'||e.code==='NumpadEnter'){if(e.isComposing||e.keyCode===229){wait=el;return}e.preventDefault();next(el)}
-  else if(e.key==='Backspace'&&!el.value&&!e.isComposing&&+el.dataset.i){e.preventDefault();$('q'+(el.dataset.i-1)).focus()}
 });
 $('paper').addEventListener('compositionend',e=>{if(wait===e.target){const el=wait;wait=null;setTimeout(()=>{if(document.activeElement===el)next(el)},0)}});
 $('paper').addEventListener('focusout',e=>{if(e.target.dataset.i!==undefined&&S&&!S.graded)setTimeout(()=>{if(S&&!S.graded&&$(e.target.id)===e.target)ghost(+e.target.dataset.i)},0)});
