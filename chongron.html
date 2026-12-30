@@ -46,6 +46,15 @@ h1{font-size:34px;line-height:1.05;margin:0 0 16px;font-weight:700}
 main{padding-block:22px 120px}
 #help{margin:0 0 12px}
 #tools{margin-bottom:18px}
+.how{border:1.5px solid var(--line);border-radius:12px;margin:0 0 18px;overflow:hidden}
+.how summary{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:8px 16px;background:var(--field);font-weight:700;cursor:pointer;list-style:none}.how summary::-webkit-details-marker{display:none}
+.how summary::after{content:"펼치기";font-size:14px;font-weight:400;text-decoration:underline;text-underline-offset:3px}.how[open] summary::after{content:"접기"}
+.how summary:focus-visible{outline-offset:-3px}
+.how dl{margin:0;padding:4px 16px}.how dl>div{display:grid;grid-template-columns:5.5em 1fr auto;gap:2px 14px;align-items:center;padding:9px 0}.how dl>div+div{border-top:1px solid var(--line)}
+.how dt{font-weight:700}.how kbd{display:inline-block;font:inherit;font-size:15px;line-height:1.5;padding:2px 9px;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:6px;background:var(--bg)}#how-test dl>div{grid-template-columns:6em 1fr}.how dd{margin:0}.how .ex{white-space:nowrap}.how .ex i{font-style:normal;color:var(--soft);padding-inline:6px}.how mark{background:var(--mark);color:inherit;border-radius:4px;padding:2px 4px}
+.how p{margin:0;padding:11px 16px 12px;border-top:1.5px solid var(--line)}
+@media(max-width:600px){.how dl>div{grid-template-columns:4.6em 1fr}.how .ex{grid-column:2}}
+#goal{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;border:1.5px solid var(--line);border-radius:8px;padding:8px 12px}#goal label{display:inline-flex;flex-wrap:wrap;align-items:center;gap:0 5px}#per{width:72px;min-height:40px;padding:4px 8px;text-align:center;border:1.5px solid var(--ink);border-radius:8px;background:var(--field);font-weight:600}
 #paper{white-space:pre-wrap;font-size:19px;line-height:2.1;max-width:44em}
 #paper.make{cursor:text}
 .w{border-radius:4px;cursor:pointer}.w:hover{box-shadow:0 2px 0 var(--ink)}
@@ -53,6 +62,8 @@ main{padding-block:22px 120px}
 .sent .g{color:var(--soft);opacity:1;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:7px;text-decoration-color:var(--ink)}
 .f.sent textarea{outline:0;overflow:hidden}.sent:focus-within{background:var(--field)}.sent:focus-within .g{text-decoration-color:var(--focus);text-decoration-thickness:2.5px}
 .f.sent+.f.sent{margin-left:0}.gap{height:22px}.done1{line-height:2}.yes{color:var(--green)}.done1 s{color:var(--red);text-decoration-thickness:2px}.done1 b{background:var(--mark);border-radius:4px;padding:2px 4px}
+.f.good{border-color:var(--green)}.f.good input,.f.good textarea{color:var(--green);font-weight:600}.f.bad{border-color:var(--red)}.f.bad input,.f.bad textarea{color:var(--red);font-weight:600}
+.f.good::after,.f.bad::after{content:"○";position:absolute;right:1px;top:-15px;font-size:15px;line-height:1;font-weight:700;color:var(--green);pointer-events:none}.f.bad::after{content:"✕";color:var(--red)}
 .b+.b,.f+.f{margin-left:3px}.scroll{overflow-x:auto;white-space:normal;margin-block:8px}#paper table,#pv table{border-collapse:collapse;font-size:17px;line-height:1.9}
 #paper td,#pv td{border:1.5px solid var(--ink);padding:6px 10px;min-width:4.5em;vertical-align:middle;white-space:pre-wrap}.br{font-size:0}.hd{scroll-margin-top:12px}
 .j{border-radius:4px;cursor:pointer}.j:hover{box-shadow:0 2px 0 var(--ink)}.b+.j{border-bottom:2px dotted var(--focus)}.b .j{border-bottom:2px dotted var(--ink)}
@@ -74,6 +85,7 @@ main{padding-block:22px 120px}
 #wrong li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
 #wrong span{display:block}#wrong .bad{color:var(--red);font-weight:600}#wrong strong{color:var(--green)}#wrong button{font-size:14px;padding:6px 10px}
 @media(max-width:480px){#wrong li{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#wrong button{grid-column:1/-1}}
+html{scroll-padding-bottom:90px}
 #foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--ink);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
 #foot .row{justify-content:space-between}
 </style>
@@ -85,10 +97,25 @@ main{padding-block:22px 120px}
 #toc ol{list-style:none;margin:0;padding:0}#toc a{display:block;padding:14px 4px;border-bottom:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:19px;font-weight:600}#toc a:hover{background:var(--field)}#toc .in2 a{padding-left:28px;font-size:17px;font-weight:400}#toc .all a{background:var(--mark);border:0;border-radius:8px;padding:12px;margin-bottom:8px}
 #jump{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding:3px}#jump button{flex:none;font-size:14px;border-color:var(--line)}
 </style>
-<main class="in" id="home" hidden><ol></ol></main>
+<main class="in" id="home" hidden><div class="row" id="allrow" hidden><button id="all-copy">결과 모두 복사</button><span class="small" id="all-msg" role="status"></span></div><ol></ol></main>
 <main class="in" id="toc" hidden><ol></ol></main>
 <main class="in" id="work">
 <p id="help" class="small"></p>
+<details id="how-test" class="how" open hidden><summary>빈칸 시험 보는 방법</summary>
+<dl>
+<div><dt><kbd>스페이스</kbd></dt><dd>정답인지 바로 확인하고 다음 칸으로 갑니다.</dd></div>
+<div><dt><kbd>Enter</kbd></dt><dd>정답을 확인하지 않고 다음 칸으로 갑니다.</dd></div>
+<div><dt>가운뎃점(·)</dt><dd>입력하지 않아도 정답으로 처리됩니다.</dd></div>
+</dl></details>
+<details id="how" class="how" open hidden><summary>빈칸 바꾸는 방법</summary>
+<dl>
+<div><dt>만들기</dt><dd>단어를 누르거나 드래그합니다. 조사는 자동으로 빠집니다.</dd><dd class="ex">학교는<i>→</i><mark>학교</mark>는</dd></div>
+<div><dt>조사 넣기</dt><dd>빈칸 뒤의 조사를 누릅니다.</dd><dd class="ex"><mark>학교</mark>는<i>→</i><mark>학교는</mark></dd></div>
+<div><dt>합치기</dt><dd>노란 부분을 이어서 드래그합니다.</dd><dd class="ex"><mark>학교</mark> <mark>교육</mark><i>→</i><mark>학교 교육</mark></dd></div>
+<div><dt>지우기</dt><dd>노란 빈칸을 다시 누릅니다.</dd><dd class="ex"><mark>학교</mark>는<i>→</i>학교는</dd></div>
+</dl>
+<p><b>무작위로 만들기</b>에서 빈칸 개수를 변경할 수 있습니다.</p>
+</details>
 <nav id="jump" aria-label="소제목으로 이동" hidden></nav>
 <div id="tools" class="row"></div>
 <section id="result" aria-live="polite" hidden></section>
@@ -131,7 +158,7 @@ dialog textarea{height:min(46vh,380px);resize:vertical;line-height:1.7}
 </style>
 <dialog id="done" aria-labelledby="done-h"><h2 id="done-h" tabindex="-1" autofocus>빈칸 시험 완료! 😊</h2>
 <p id="done-title" style="font-weight:600"></p><p id="done-date"></p><p id="done-sum"></p><div id="dbar" aria-hidden="true"><i></i></div><p id="done-time" style="font-weight:600"></p>
-<div class="row"><button id="done-again">다시 풀어보기</button><button id="done-home" hidden>전체 목록</button><button id="done-shot">스크린샷</button><button id="done-close" class="main">닫기</button></div></dialog>
+<div class="row"><button id="done-again">다시 풀어보기</button><button id="done-home" hidden>전체 목록</button><button id="done-copy">결과 복사</button><button id="done-share" hidden>앱으로 공유</button><button id="done-shot">스크린샷</button><button id="done-close" class="main">닫기</button></div></dialog>
 <style>#rnd{width:min(420px,calc(100vw - 24px))}#rnd-n{font-size:24px;font-weight:700}#rnd p{margin:0 0 12px}#rnd-err{color:var(--red)}</style>
 <dialog id="rnd" aria-labelledby="rnd-h"><form id="rnd-f" novalidate>
 <h2 id="rnd-h">무작위로 빈칸 만들기</h2>
@@ -161,15 +188,15 @@ const SRC='<!DOCTYPE html>\n'+document.documentElement.outerHTML,SH=JSON.parse(d
 if(SH&&!SH.decks)SH.decks=[{id:'shared',title:SH.title,text:SH.text,flat:SH.flat}];
 const MANY=!!SH&&SH.decks.length>1;
 const $=i=>document.getElementById(i),BASE='blank-memo-v1',esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const HELP={make:'외울 부분을 드래그하거나 단어를 누르면 빈칸이 됩니다. 기본 설정으로 조사는 빼고 만들어지며, 조사를 누르면 빈칸에 들어갑니다. 노란색으로 표시된 부분을 이어서 드래그하면 하나로 합쳐집니다. 노란 빈칸을 다시 누르면 지워집니다.',copy:'흐리게 보이는 글자를 그대로 따라 치세요.',hint:'첫 글자만 보입니다. 첫 글자를 포함해 전부 쳐도, 나머지만 쳐도 정답입니다.',test:'힌트 없이 빈칸을 채우세요. Enter를 누르면 다음 칸으로 갑니다.'};
+const HELP={make:'외울 부분을 골라 빈칸으로 만드세요.',copy:'흐리게 보이는 글자를 그대로 따라 치세요.',hint:'첫 글자만 보입니다. 첫 글자를 포함해 전부 쳐도, 나머지만 쳐도 정답입니다.',test:'힌트 없이 빈칸을 채우세요.'};
 const sampleText='기억의 원리\n\n에빙하우스는 1885년에 망각 곡선을 발표했다. 배운 내용은 학습 직후에 가장 빠르게 잊히고, 시간이 지날수록 잊는 속도가 느려진다.\n\n인출 연습은 배운 내용을 보지 않고 떠올리는 학습법이다. 여러 번 다시 읽는 것보다 오래 기억하는 데 효과적이다.\n\n분산 학습은 공부를 여러 날에 나누어 하는 방법이다. 같은 시간을 공부해도 한꺼번에 몰아서 할 때보다 오래 남는다.';
 const sample=()=>{const b=[];for(const w of ['에빙하우스','망각 곡선','학습 직후','인출 연습','떠올리는','분산 학습','여러 날에 나누어']){const i=sampleText.indexOf(w);b.push([i,i+w.length])}return{id:'sample',title:'예시 글: 기억의 원리',text:sampleText,blanks:b.sort((x,y)=>x[0]-y[0]),updated:0,sample:true}};
-let KEY=BASE,decks=[],gone={},cur='sample',mode='make',S=null,whole=false,loose=true,undo=[],ref=null,saveT={},chain=Promise.resolve();
+let per=0,KEY=BASE,decks=[],gone={},cur='sample',mode='make',S=null,whole=false,loose=true,undo=[],ref=null,saveT={},chain=Promise.resolve();
 
 /* ---------- 저장: 브라우저에 바로, 로그인 상태면 계정에도 ---------- */
 const live=()=>decks.length?decks:[demo];const demo=sample();
 const deck=()=>live().find(d=>d.id===cur)||live()[0];
-function cache(){try{localStorage.setItem(KEY,JSON.stringify({decks,gone,cur,mode,loose}));return true}catch{return false}}
+function cache(){try{localStorage.setItem(KEY,JSON.stringify({decks,gone,cur,mode,loose,per}));return true}catch{return false}}
 const say=t=>$('state').textContent=t;
 function push(id){
   if(!ref)return;const r=ref;clearTimeout(saveT[id]);say('저장 중');
@@ -191,7 +218,7 @@ function touch(d){
 }
 const FB='https://www.gstatic.com/firebasejs/13.5.1/';let fire=null;
 const store=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{}};
-function loadCache(){decks=[];gone={};try{const c=JSON.parse(localStorage.getItem(KEY));if(c){decks=c.decks||[];gone=c.gone||{};cur=c.cur;loose=c.loose!==false;return c}}catch{}}
+function loadCache(){decks=[];gone={};try{const c=JSON.parse(localStorage.getItem(KEY));if(c){decks=c.decks||[];gone=c.gone||{};cur=c.cur;loose=c.loose!==false;per=+c.per||0;return c}}catch{}}
 const local=()=>say(decks.length?'이 브라우저에만 저장됨':'예시 글입니다. 새 글을 넣어 시작하세요.');
 async function connect(){
   if(SH)return say('바꾼 빈칸은 이 기기에만 저장됩니다.');
@@ -228,7 +255,7 @@ async function enter(u){
     snap.docs.forEach(s=>{const v=s.data();seen.add(s.id);if(gone[s.id]||typeof v.text!=='string')return;
       const i=decks.findIndex(d=>d.id===s.id),flat=v.flat||[],b=[];for(let k=0;k+1<flat.length;k+=2)b.push([flat[k],flat[k+1]]);
       const d={id:s.id,title:String(v.title),text:v.text,blanks:b,updated:v.updated||0,last:v.last||null};
-      if(i<0)decks.push(d);else if(!decks[i].dirty||d.updated>decks[i].updated)decks[i]=d});
+      if(i<0)decks.push(d);else if(!decks[i].dirty||d.updated>decks[i].updated)decks[i]={...d,per:decks[i].per,test:decks[i].test}});
     if(!snap.metadata?.fromCache)decks=decks.filter(d=>seen.has(d.id)||d.dirty);
     cache();say(decks.length?'내 계정에 저장됨':'예시 글입니다. 새 글을 넣어 시작하세요.');
     decks.filter(d=>d.dirty).forEach(d=>push(d.id));Object.keys(gone).forEach(push);
@@ -298,10 +325,19 @@ let fin=null;
 function finish(){
   const t=new Date(S.end),z=n=>String(n).padStart(2,'0'),sec=S.begin?Math.round((S.end-S.begin)/1000):0,h=sec/3600|0;
   fin={title:deck().title,date:`푼 날짜: ${t.getFullYear()}/${z(t.getMonth()+1)}/${z(t.getDate())}(${'일월화수목금토'[t.getDay()]}) ${z(t.getHours())}:${z(t.getMinutes())}`,
-    sum:`문제 수: ${S.items.length}, 정답 수: ${S.items.filter(q=>q.ok).length}, 정답률: `,pct:pct(),time:`걸린 시간: ${h?h+'시간 ':''}${(sec/60|0)%60}분 ${sec%60}초`,
+    sum:`문제 수: ${S.items.length}, 정답 수: ${S.items.filter(q=>q.ok).length}, 정답률: `,pct:pct(),time:`걸린 시간: ${h?h+'시간 ':''}${(sec/60|0)%60}분 ${sec%60}초`+(goal(deck(),S.items.length)?` / 목표 ${took(goal(deck(),S.items.length))}`:''),
     file:`빈칸시험_${t.getFullYear()}${z(t.getMonth()+1)}${z(t.getDate())}_${z(t.getHours())}${z(t.getMinutes())}.png`};
   $('done-title').textContent=fin.title;$('done-date').textContent=fin.date;$('done-sum').innerHTML=fin.sum+`<strong>${fin.pct}%</strong>`;$('dbar').firstChild.style.width=fin.pct+'%';$('done-time').textContent=fin.time;
-  $('done-again').textContent=S.items.every(q=>q.ok)?'처음부터 다시':'다시 풀어보기';$('done-shot').textContent='스크린샷';$('done-home').hidden=!MANY;$('done').showModal();
+  $('done-again').textContent=S.items.every(q=>q.ok)?'처음부터 다시':'다시 풀어보기';$('done-shot').textContent='스크린샷';$('done-copy').textContent='결과 복사';$('done-share').hidden=!navigator.share;$('done-home').hidden=!MANY;$('done').showModal();
+}
+/* 결과 글: 밴드 댓글이나 열품타 채팅에 붙여넣는 용도 */
+const dayText=ms=>{const t=new Date(ms),z=n=>String(n).padStart(2,'0');return`${t.getFullYear()}/${z(t.getMonth()+1)}/${z(t.getDate())}(${'일월화수목금토'[t.getDay()]}) ${z(t.getHours())}:${z(t.getMinutes())}`};
+const line3=(title,x,g)=>`${title}\n정답률 ${x.pct}% (${x.of}개 중 ${x.n}개)\n걸린 시간 ${took(x.sec)}${g?` / 목표 ${took(g)}`:''}`;
+function resultText(){const x={pct:pct(),of:S.items.length,n:S.items.filter(q=>q.ok).length,sec:S.begin?Math.round((S.end-S.begin)/1000):0};return(SH&&MANY?`[${SH.title}] `:'')+line3(deck().title+(S.part?' (틀린 것 다시)':''),x,goal(deck(),x.of))+'\n'+dayText(S.end)}
+async function copyText(t){
+  try{await navigator.clipboard.writeText(t);return true}catch{}
+  /* 카카오톡 안 브라우저처럼 위 방법이 막힌 곳 */
+  const e=document.createElement('textarea');e.value=t;e.readOnly=true;e.style='position:fixed;top:0;left:0;opacity:0';(document.querySelector('dialog[open]')||document.body).append(e);e.select();e.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch{}e.remove();return ok;
 }
 async function shot(){
   await document.fonts?.ready;const c=document.createElement('canvas'),x=c.getContext('2d'),W=880,F='"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif';c.width=W;c.height=520;
@@ -323,9 +359,10 @@ function draw(){
   const H=headsOf(d);heads=H.map(m=>m.index);$('jump').hidden=H.length<2;$('jump').innerHTML=H.map(m=>`<button data-at="${m.index}">${esc(m[0])}</button>`).join('');$('pick').value=cur;$('edit').disabled=$('share').disabled=!!d.sample;
   document.querySelectorAll('[role=tab]').forEach(t=>t.setAttribute('aria-selected',t.dataset.m===mode));
   $('result').hidden=$('review').hidden=true;P.className=mode;$('foot').hidden=false;
+  $('how').hidden=mode!=='make';$('how-test').hidden=mode!=='test'||!d.blanks.length;
   if(mode==='make'){
     S=null;hold();$('help').textContent=HELP.make;
-    $('tools').innerHTML=`<button id="auto">무작위로 만들기</button><button id="undo" ${undo.length?'':'disabled'}>되돌리기</button><button id="clear" ${d.blanks.length?'':'disabled'}>모두 지우기</button>`+(SH?.decks.find(x=>x.id===d.id)?.flat.length?'<button id="orig">처음 빈칸으로</button>':'');
+    $('tools').innerHTML=`<button id="auto">무작위로 만들기</button><button id="undo" ${undo.length?'':'disabled'}>되돌리기</button><button id="clear" ${d.blanks.length?'':'disabled'}>모두 지우기</button>`+(SH?.decks.find(x=>x.id===d.id)?.flat.length?'<button id="orig">처음 빈칸으로</button>':'')+goalBox();
     const T=tokens(d.text);
     const span=(c,a,b,x='')=>`<span class="${c}" data-s="${a}" data-e="${b}"${x}>${esc(d.text.slice(a,b))}</span>`;
     const words=(a,b)=>{let o='',k=a;for(const t of T){if(t.e<=a)continue;if(t.s>=b)break;const s=Math.max(t.s,a),e=Math.min(t.e,b),j=Math.min(Math.max(t.j,s),e);o+=soft(esc(d.text.slice(k,s)))+(j>s?span('w',s,j):'')+(e>j?span('j',j,e,` data-w="${s}"`):'');k=e}return o+soft(esc(d.text.slice(k,b)))};
@@ -334,7 +371,7 @@ function draw(){
   if(!S||S.mode!==mode){start();hold()}
   const all=!!S.sent;
   $('help').textContent=HELP[mode]+(all?' 문장 끝에서 스페이스나 Enter를 누르면 다음 문장으로 갑니다.':mode==='test'?'':' Enter를 누르면 다음 칸으로 갑니다.');
-  $('tools').innerHTML=(mode==='copy'?`<button id="range" ${d.blanks.length?'':'disabled'}>${all?'빈칸만 따라치기':'글 전체 따라치기'}</button>`:'')+`<label class="row" style="min-height:44px"><input type="checkbox" id="loose" ${loose?'checked':''} style="width:20px;height:20px;accent-color:var(--ink)">띄어쓰기와 문장부호는 채점하지 않기</label><span class="small">가운뎃점(·)은 치지 않아도 정답입니다.</span>`;
+  $('tools').innerHTML=(mode==='copy'?`<button id="range" ${d.blanks.length?'':'disabled'}>${all?'빈칸만 따라치기':'글 전체 따라치기'}</button>`:'')+`<label class="row" style="min-height:44px"><input type="checkbox" id="loose" ${loose?'checked':''} style="width:20px;height:20px;accent-color:var(--ink)">띄어쓰기와 문장부호는 채점하지 않기</label>`+(mode==='test'?'':'<span class="small">가운뎃점(·)은 치지 않아도 정답입니다.</span>')+(mode==='test'?goalBox():'');
   if(!S.items.length){$('tools').innerHTML='';$('help').textContent='';P.innerHTML='<p>아직 빈칸이 없습니다. 빈칸을 만들면 여기서 바로 연습할 수 있습니다.</p><button id="go" class="main">빈칸 만들기</button>';$('foot').hidden=true;return}
   const lim=Math.max(8,Math.min(24,P.clientWidth/19-3)),len=a=>[...a].reduce((n,c)=>n+(c.charCodeAt(0)>0x2e80?1:.6),0);
   const tabs=regions(d.text).filter(x=>x.rows);
@@ -372,6 +409,7 @@ function ghost(i){
     el.parentNode.classList.toggle('off',bad);
   }
   else if(S.mode==='hint')g.textContent=q.v?'':first(q.a);
+  else if(S.mode==='test'){const y=right(q,'test'),f=el.parentNode;f.classList.toggle('good',!!q.c&&y);f.classList.toggle('bad',!!q.c&&!y);el.setAttribute('aria-invalid',!!q.c&&!y)}
 }
 function result(){
   const t=S.items.length,n=S.items.filter(q=>q.ok).length,u=S.sent?'문장':'개',bad=S.items.map((q,i)=>[q,i]).filter(([q])=>!q.ok),show=S.sent?bad.filter(([q])=>q.v.trim()):bad;
@@ -489,22 +527,46 @@ $('rnd-f').addEventListener('submit',e=>{
   for(let k=w.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[w[k],w[j]]=[w[j],w[k]]}
   lastN=n;$('rnd').close();setBlanks(w.slice(0,n));
 });
-$('tools').addEventListener('change',e=>{if(e.target.id==='loose'){loose=e.target.checked;cache();if(S?.graded)grade()}});
+$('tools').addEventListener('change',e=>{if(e.target.id==='loose'){loose=e.target.checked;cache();if(S?.graded)grade();else if(S?.mode==='test')S.items.forEach((q,i)=>ghost(i))}});
 document.addEventListener('keydown',e=>{if(mode==='make'&&!document.querySelector('dialog[open]')&&(e.ctrlKey||e.metaKey)&&!e.shiftKey&&e.code==='KeyZ'){e.preventDefault();back()}});
 
 /* ---------- 입력: 한글 조합 중 Enter도 한 번만 넘어가게 처리 ---------- */
-let moved=0,wait=null;
+let moved=0,wait=null,aim=null,aimT=0,again=0;
+/* 쓰는 줄이 화면의 3분의 2보다 내려가면 위에서 3분의 1 자리로 올림.
+   칠 때와 다음 칸으로 갈 때만 움직이므로, 직접 스크롤한 화면은 끌어내리지 않음 */
+function follow(el){
+  if(!el||el.dataset?.i===undefined)return;
+  const v=visualViewport,top=v?v.offsetTop:0,end=Math.min(top+(v?v.height:innerHeight),$('foot').getBoundingClientRect().top),h=end-top;
+  let r=el.getBoundingClientRect();const typed=el.parentNode.classList.contains('sent')&&el.value?el.previousElementSibling.querySelectorAll('i'):[];
+  if(typed.length)r=typed[typed.length-1].getBoundingClientRect();
+  const box=el.closest('.scroll');if(box){const b=box.getBoundingClientRect(),q=el.getBoundingClientRect();if(q.right>b.right-8||q.left<b.left+8)box.scrollLeft+=q.left-b.left-24}
+  if(r.top>=top+8&&Math.min(r.bottom,r.top+44)<=top+h*.66){aim=null;return}
+  const y=Math.max(0,Math.min(scrollY+r.top-top-h*.33,document.documentElement.scrollHeight-innerHeight));
+  if(Math.abs(y-scrollY)<2)return;
+  /* 움직이는 중이면 그대로 두고, 빠른 입력으로 도중에 끊겼으면 잠시 뒤 마저 올림 */
+  clearTimeout(again);again=setTimeout(()=>{if(aim!==null&&document.activeElement?.dataset?.i!==undefined){aim=null;follow(document.activeElement)}},450);
+  if(aim!==null&&Math.abs(aim-y)<6&&Date.now()-aimT<400)return;aim=y;aimT=Date.now();
+  scrollTo({top:y,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+}
+const to=i=>{const e=$('q'+i);e.focus({preventScroll:true});follow(e)};
+addEventListener('wheel',()=>aim=null,{passive:true});addEventListener('touchmove',()=>aim=null,{passive:true});
+/* 휴대폰 자판이 올라와 화면이 줄었을 때 */
+visualViewport?.addEventListener('resize',()=>setTimeout(()=>follow(document.activeElement),60));
 function next(el,quick){
   if(!quick&&Date.now()-moved<90)return;moved=Date.now();
   const i=+el.dataset.i,n=S.items.length;
-  if(i+1<n)return $('q'+(i+1)).focus();
-  const k=S.items.findIndex(q=>!q.v.trim());if(k<0)grade();else $('q'+k).focus();
+  if(i+1<n)return to(i+1);
+  const k=S.items.findIndex(q=>!q.v.trim());if(k<0)grade();else to(k);
 }
 $('paper').addEventListener('input',e=>{
   const el=e.target;if(el.dataset.i===undefined||!S)return;const q=S.items[el.dataset.i];let v=el.value,jump=false,space=false;
   if(v.includes('\n')){v=v.replace(/\n/g,'');jump=true}
   if(S.mode==='copy'&&/\s$/.test(v)&&(!/\s/.test(q.a)||S.sent&&bare(v.trimEnd()).length>=bare(q.a).length)){v=v.trimEnd();jump=space=!!v}
-  if(v!==el.value)el.value=v;q.v=v;S.begin??=Date.now();ghost(+el.dataset.i);bar();hold();if(jump)next(el,space);
+  /* 시험: 스페이스로 바로 정오 확인. 띄어쓰기가 있는 답은 다 쳤을 때나 스페이스를 두 번 눌렀을 때 확인 */
+  q.c=false;
+  if(S.mode==='test'&&/\s$/.test(v)){const w=v.trim(),n=x=>bare(x).replace(/\s/g,'').length;
+    if(!w)v='';else if(!/\s/.test(q.a)||/\s{2}$/.test(v)||n(w)>=n(q.a)){v=w;q.c=jump=space=true}}
+  if(v!==el.value)el.value=v;q.v=v;S.begin??=Date.now();ghost(+el.dataset.i);bar();hold();if(jump)next(el,space);else follow(el);
 });
 $('paper').addEventListener('keydown',e=>{
   const el=e.target;if(el.dataset.i===undefined)return;
@@ -516,6 +578,10 @@ $('paper').addEventListener('focusout',e=>{if(e.target.dataset.i!==undefined&&S&
 $('act').addEventListener('click',()=>{if(mode==='make'){if(touchSel){const r=touchSel;touchSel=null;getSelection().removeAllRanges();add(...r)}else go('test')}else grade()});
 $('done-close').onclick=()=>$('done').close();
 $('done-again').onclick=()=>{$('done').close();const bad=S.items.filter(q=>!q.ok).map(q=>[q.s,q.e]);start(bad.length?bad:undefined);draw();scrollTo({top:0});focus1()};
+for(const id of['how','how-test']){const e=$(id),k='blank-memo-'+id;try{e.open=localStorage.getItem(k)!=='0'}catch{}e.addEventListener('toggle',()=>{try{localStorage.setItem(k,e.open?'1':'0')}catch{}})}
+$('done-copy').onclick=async()=>$('done-copy').textContent=await copyText(resultText())?'복사했습니다':'복사하지 못했습니다';
+$('done-share').onclick=()=>navigator.share({text:resultText()}).catch(()=>{});
+$('all-copy').onclick=async()=>{const L=decks.filter(d=>d.test);$('all-msg').textContent=await copyText(`[${SH.title}]\n\n`+L.map(d=>line3(d.title,d.test,goal(d,d.test.of))+'\n'+dayText(d.test.at)).join('\n\n'))?`${L.length}개 결과를 복사했습니다. 붙여넣어 주세요.`:'복사하지 못했습니다.'};
 $('done-shot').onclick=()=>shot().then(()=>$('done-shot').textContent='저장했습니다',()=>$('done-shot').textContent='저장하지 못했습니다');
 $('result').addEventListener('click',e=>{
   const b=e.target;if(b.id==='again'){S=null;draw();focus1()}
@@ -688,6 +754,14 @@ $('load').onclick=()=>$('file').click();$('file').addEventListener('change',asyn
 $('dlg').addEventListener('close',()=>job++);
 for(const t of['dragover','dragleave','drop'])$('dlg').addEventListener(t,e=>{if(!e.dataTransfer?.types.includes('Files'))return;e.preventDefault();$('drop').classList.toggle('over',t==='dragover');if(t==='drop')take(e.dataTransfer.files)});
 
+/* ---------- 목표 시간: 빈칸 하나에 몇 초 ----------
+   글마다 따로 정하고, 정하지 않은 글은 마지막에 적은 초를 씀 */
+const secOf=d=>d.per??per,goal=(d,n)=>Math.round(secOf(d)*n);
+const goalN=()=>mode==='test'&&S?S.items.length:deck().blanks.length;
+const goalText=()=>{const g=goal(deck(),goalN());return g?took(g):'0분 0초'};
+const goalBox=()=>goalN()?`<div id="goal"><span>빈칸 개수: <b>${goalN()}</b></span><label for="per">목표 시간: ${goalN()}칸 × <input id="per" type="number" inputmode="decimal" min="0" max="999" step="0.5" value="${secOf(deck())||''}" autocomplete="off">초 = 총 <b id="per-sum">${goalText()}</b></label></div>`:'';
+$('tools').addEventListener('input',e=>{if(e.target.id!=='per')return;const v=Math.min(999,Math.max(0,parseFloat(e.target.value)||0));per=v;const d=deck();if(!d.sample)d.per=v;cache();$('per-sum').textContent=goalText()});
+
 /* ---------- 여러 글을 묶은 공유 화면 ---------- */
 const took=n=>{const h=n/3600|0;return(h?h+'시간 ':'')+`${(n/60|0)%60}분 ${n%60}초`};
 /* 풀던 답과 지금까지 걸린 시간을 이 기기에 남김 */
@@ -712,7 +786,7 @@ function route(){
   $('home').hidden=!home;$('toc').hidden=!toc;$('back').hidden=home;$('work').hidden=document.querySelector('[role=tablist]').hidden=home||toc;
   $('back').textContent=toc||H.length<2?'← 전체 목록':'← 목차';
   document.querySelector('h1').textContent=home?SH.title:d.title;
-  if(home){$('foot').hidden=true;$('home').querySelector('ol').innerHTML=decks.map((d,i)=>top(i)+`<li><a href="#u${i+1}" data-u="${i+1}"><strong>${esc(d.title)}</strong>${d.test?`<b>${d.test.pct}%</b>`:''}<span>${d.test?`${d.test.of}개 중 ${d.test.n}개 정답, 걸린 시간 ${took(d.test.sec)}, ${new Date(d.test.at).getMonth()+1}월 ${new Date(d.test.at).getDate()}일`:`빈칸 ${d.blanks.length}개, 아직 시험을 보지 않았습니다`}</span></a></li>`).join('')}
+  if(home){$('foot').hidden=true;$('allrow').hidden=!decks.some(d=>d.test);$('all-msg').textContent='';$('home').querySelector('ol').innerHTML=decks.map((d,i)=>top(i)+`<li><a href="#u${i+1}" data-u="${i+1}"><strong>${esc(d.title)}</strong>${d.test?`<b>${d.test.pct}%</b>`:''}<span>${d.test?`${d.test.of}개 중 ${d.test.n}개 정답, 걸린 시간 ${took(d.test.sec)}${goal(d,d.test.of)?` / 목표 ${took(goal(d,d.test.of))}`:''}, ${new Date(d.test.at).getMonth()+1}월 ${new Date(d.test.at).getDate()}일`:`빈칸 ${d.blanks.length}개, ${goal(d,d.blanks.length)?`목표 시간 ${took(goal(d,d.blanks.length))}, `:''}아직 시험을 보지 않았습니다`}</span></a></li>`).join('')}
   else if(toc){cur=d.id;$('foot').hidden=true;$('toc').querySelector('ol').innerHTML=`<li class="all"><a href="#u${n}-0" data-u="${n}-0">처음부터 전체 보기</a></li>`+H.map((m,i)=>`<li${/^\d+\)/.test(m[0])&&H.some(x=>/^[가-힣]\./.test(x[0]))?' class="in2"':''}><a href="#u${n}-${i+1}" data-u="${n}-${i+1}">${esc(m[0])}</a></li>`).join('')}
   else{cur=d.id;undo=[];S=draft();if(S){mode=S.mode;resume()}cache();draw()}
   scrollTo({top:0});if(d&&sub>0)document.querySelector(`#paper [data-h="${H[sub-1].index}"]`)?.scrollIntoView({block:'start'});
